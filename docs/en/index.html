@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grif: a personal coach for your Garmin data</title>
+<meta name="description" content="A desktop app that reads your Garmin data and, after every workout, writes to you about how it went and what to do next.">
+<link rel="canonical" href="https://kamosko.github.io/grif/en/">
+<link rel="alternate" hreflang="sk" href="https://kamosko.github.io/grif/">
+<link rel="alternate" hreflang="en" href="https://kamosko.github.io/grif/en/">
+<link rel="icon" href="../logo.svg" type="image/svg+xml">
+<meta property="og:title" content="Grif: a personal coach for your Garmin data">
+<meta property="og:description" content="After every workout it tells you how it went and what to do next.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_US">
+<meta property="og:url" content="https://kamosko.github.io/grif/en/">
+<meta property="og:image" content="https://kamosko.github.io/grif/img/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <nav aria-label="Main navigation">
+      <a class="brand" href="#top" id="top"><svg aria-hidden="true" width="34" height="34" viewBox="14 14 72 72"><path d="M73.04 29.26A31 31 0 1 0 81 50H69" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><circle cx="50" cy="50" r="8.5" fill="#8FB0F5"/></svg>Grif</a>
+      <span class="links"><a href="#data">Where data goes</a><a href="#start">Get started</a><a href="https://github.com/Kamosko/grif">GitHub</a><a href="../" lang="sk" hreflang="sk">Slovensky</a></span>
+    </nav>
+    <div class="hero">
+      <div class="say">
+        <h1>Your run is over. Grif tells you straight how it went.</h1>
+        <p>A desktop app that reads the data from your Garmin watch. It reviews every new workout on its own and tells you what to do next, all in one conversation that remembers what you told it.</p>
+        <p class="actions"><a class="button" href="#start">Run Grif</a><a href="https://github.com/Kamosko/grif">Source code</a></p>
+      </div>
+      <figure class="card">
+        <p class="meta">New workout, Wed 16 December, 9:41</p>
+        <p class="stats"><b>Run</b> <span>5.5 km</span> <span>35:12</span> <span>6:24 /km</span> <span>HR 142</span></p>
+        <h2>You ran against clear signs of fatigue, and your heart rate proved it.</h2>
+        <div class="ranges">
+          <div><span>Heart rate at this pace</span><strong>142</strong><span class="track" aria-hidden="true"><i style="left:20.6%;width:24.7%"></i><u style="left:79.4%"></u></span><small>usually 128 – 134</small></div>
+          <div><span>Overnight HRV</span><strong>41 ms</strong><span class="track" aria-hidden="true"><i style="left:48.7%;width:30.7%"></i><u style="left:20.6%"></u></span><small>usually 52 – 64</small></div>
+          <div><span>Sleep</span><strong>5 h 48</strong><span class="track" aria-hidden="true"><i style="left:54.4%;width:25%"></i><u style="left:20.6%"></u></span><small>usually 6 h 47 – 7 h 31</small></div>
+        </div>
+        <p><b>What this means.</b> I suggest no running until you recover, and at most 30 minutes of walking a day. Go back to running once your HRV is at least 52 and your resting heart rate is below 50.</p>
+        <figcaption>Grif’s review of a made-up run, shortened and translated from Slovak. The blue band is the usual range, the dot is today.</figcaption>
+      </figure>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="wrap shot">
+    <h2>One conversation, with your body data beside it</h2>
+    <p>The last 90 days on the left, the conversation in the middle, the numbers Grif relies on at the right.</p>
+    <a href="../img/grif.png"><img src="../img/grif.png" width="2880" height="1880" alt="The Grif window in Slovak: a list of days with sleep and readiness, a review of a run, a question about a sore knee with its answer, and charts of HRV, resting heart rate and sleep."></a>
+    <p class="note">The app speaks only Slovak for now. All data in the pictures is made up.</p>
+  </section>
+
+  <section class="wrap split">
+    <div>
+      <h2>First it checks what you were meant to run</h2>
+      <p>If you started a structured workout on your watch, Grif judges whether you followed it. It won’t blame you for a slow pace when slow was the task.</p>
+      <p>Every run comes with its route on a map, pace and heart rate for each kilometre, cadence, running form and time in your own heart rate zones.</p>
+    </div>
+    <img loading="lazy" src="../img/trening.png" width="790" height="1651" alt="Run details: route map, heart rate chart and a table of kilometres with pace, heart rate and cadence.">
+  </section>
+
+  <section class="wrap split flip">
+    <div>
+      <h2>It compares you with yourself, not with averages</h2>
+      <p>Training readiness is estimated from sleep, HRV, resting heart rate and recent load, always against your own normal. The app calculates it, not the AI, so the same data always gives the same result.</p>
+      <p>Tell it about injuries, goals and limits, and it takes notes and considers them next time. You can see and delete every note.</p>
+      <p>You choose the tone: strict, matter-of-fact or encouraging. You can add your own instructions too.</p>
+    </div>
+    <img loading="lazy" src="../img/telo.png" width="790" height="1724" alt="The body panel: readiness 46 out of 100 with its parts, and 14-day charts of HRV, resting heart rate, sleep and training.">
+  </section>
+
+  <section class="data" id="data">
+    <div class="wrap">
+      <h2>Where your data goes</h2>
+      <p>Grif has no server and no account of its own. This is how the data travels:</p>
+      <dl>
+        <div><dt>Your computer</dt><dd>Your whole history is stored here. The database is not encrypted; your computer login protects it. The Garmin key is kept in the system keychain.</dd></div>
+        <div><dt>Garmin</dt><dd>Grif only reads from it, using your personal key. It writes nothing back.</dd></div>
+        <div><dt>Claude or ChatGPT</dt><dd>Whichever you choose. Workouts, sleep, HRV, your profile, notes and the conversation are sent there to write reviews and answers. Your GPS route is not.</dd></div>
+        <div><dt>OpenStreetMap</dt><dd>Map images are downloaded from here, so the service can see which area you are viewing.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="wrap start" id="start">
+    <h2>Get started</h2>
+    <p>There is no installer yet, so you build the app from source. It has been tried on a Mac. It is meant to run on Windows and Linux too, but nobody has checked that yet. The app speaks only Slovak for now.</p>
+    <ol>
+      <li><h3>Get the tools</h3><p>You need <a href="https://nodejs.org">Node</a>, <a href="https://rustup.rs">Rust</a> and either Claude Code or Codex, installed and signed in with your account.</p></li>
+      <li><h3>Download and build</h3><pre tabindex="0"><code>git clone https://github.com/Kamosko/grif.git
+cd grif
+npm install
+npm run dist</code></pre><p>On a Mac you will find the app in <code>src-tauri/target/release/bundle/macos</code>.</p></li>
+      <li><h3>Connect your watch</h3><p>Create a personal key in <a href="https://connect.garmin.com/app/settings/personalApiToken">Garmin Connect settings</a> and paste it into Grif when you first open it.</p></li>
+    </ol>
+    <p>You can try it without a watch on made-up data. The steps are in the <a href="https://github.com/Kamosko/grif/blob/main/README.en.md">README</a>.</p>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><b>Grif is not a doctor.</b> It does not diagnose and it can be wrong. If you have chest pain, shortness of breath or faintness, stop and call emergency services.</p>
+    <p>An independent project, not affiliated with Garmin, Anthropic or OpenAI. Map in the picture © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors. The code is under the MIT licence.</p>
+  </div>
+</footer>
+</body>
+</html>

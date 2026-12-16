@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grif: osobný tréner nad dátami z Garminu</title>
+<meta name="description" content="Desktop appka, ktorá číta tvoje dáta z Garminu a po každom tréningu ti sama napíše, ako dopadol a čo robiť ďalej.">
+<link rel="canonical" href="https://kamosko.github.io/grif/">
+<link rel="alternate" hreflang="sk" href="https://kamosko.github.io/grif/">
+<link rel="alternate" hreflang="en" href="https://kamosko.github.io/grif/en/">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<meta property="og:title" content="Grif: osobný tréner nad dátami z Garminu">
+<meta property="og:description" content="Po každom tréningu ti sám napíše, ako dopadol a čo robiť ďalej.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="sk_SK">
+<meta property="og:url" content="https://kamosko.github.io/grif/">
+<meta property="og:image" content="https://kamosko.github.io/grif/img/nahlad.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <nav aria-label="Hlavná navigácia">
+      <a class="brand" href="#hore" id="hore"><svg aria-hidden="true" width="34" height="34" viewBox="14 14 72 72"><path d="M73.04 29.26A31 31 0 1 0 81 50H69" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><circle cx="50" cy="50" r="8.5" fill="#8FB0F5"/></svg>Grif</a>
+      <span class="links"><a href="#data">Kam idú dáta</a><a href="#spustenie">Spustenie</a><a href="https://github.com/Kamosko/grif">GitHub</a><a href="en/" lang="en" hreflang="en">English</a></span>
+    </nav>
+    <div class="hero">
+      <div class="say">
+        <h1>Dobehol si. Grif ti na rovinu povie, ako to dopadlo.</h1>
+        <p>Appka pre tvoj počítač, ktorá číta dáta z hodiniek Garmin. Po každom novom tréningu ho sama vyhodnotí a napíše ti, čo robiť ďalej. Všetko je v jednom rozhovore, ktorý si pamätá, čo si mu povedal.</p>
+        <p class="actions"><a class="button" href="#spustenie">Spustiť Grifa</a><a href="https://github.com/Kamosko/grif">Zdrojový kód</a></p>
+      </div>
+      <figure class="card">
+        <p class="meta">Nový tréning, St 16. 12. o 09:41</p>
+        <p class="stats"><b>Beh</b> <span>5,5 km</span> <span>35:12</span> <span>6:24 /km</span> <span>tep 142</span></p>
+        <h2>Bežal si proti jasným signálom únavy a tep to potvrdil.</h2>
+        <div class="ranges">
+          <div><span>Tep pri podobnom tempe</span><strong>142</strong><span class="track" aria-hidden="true"><i style="left:20.6%;width:24.7%"></i><u style="left:79.4%"></u></span><small>bežne 128 – 134</small></div>
+          <div><span>HRV v noci</span><strong>41 ms</strong><span class="track" aria-hidden="true"><i style="left:48.7%;width:30.7%"></i><u style="left:20.6%"></u></span><small>bežne 52 – 64</small></div>
+          <div><span>Spánok</span><strong>5 h 48</strong><span class="track" aria-hidden="true"><i style="left:54.4%;width:25%"></i><u style="left:20.6%"></u></span><small>bežne 6 h 47 – 7 h 31</small></div>
+        </div>
+        <p><b>Čo z toho plynie.</b> Navrhujem, aby si do zotavenia nebehal, najviac si daj 30 minút chôdze denne. K behu sa vráť, až keď bude HRV aspoň 52 a pokojový tep pod 50.</p>
+        <figcaption>Skrátené stanovisko Grifa k vymyslenému behu. Modrý pás je bežné rozmedzie, bodka je dnešok.</figcaption>
+      </figure>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="wrap shot">
+    <h2>Jeden rozhovor, vedľa neho celé telo</h2>
+    <p>Vľavo posledných 90 dní, v strede rozhovor, vpravo podklady, z ktorých Grif vychádza.</p>
+    <a href="img/grif.png"><img src="img/grif.png" width="2880" height="1880" alt="Okno Grifa: zoznam dní so spánkom a pripravenosťou, stanovisko k behu, otázka na boľavé koleno s odpoveďou a grafy HRV, pokojového tepu a spánku."></a>
+    <p class="note">Všetky dáta na obrázkoch sú vymyslené.</p>
+  </section>
+
+  <section class="wrap split">
+    <div>
+      <h2>Najprv sa pozrie, čo si mal zabehnúť</h2>
+      <p>Keď si na hodinkách spustil predpísaný tréning, Grif hodnotí, či si ho splnil. Nebude ti vyčítať pomalé tempo, ak bolo pomalé tempo úlohou.</p>
+      <p>Pri každom behu má trasu na mape, tempo a tep po kilometroch, kadenciu, techniku aj čas v tvojich vlastných tepových zónach.</p>
+    </div>
+    <img loading="lazy" src="img/trening.png" width="790" height="1651" alt="Rozbor behu: mapa trasy, priebeh tepu a tabuľka kilometrov s tempom, tepom a kadenciou.">
+  </section>
+
+  <section class="wrap split flip">
+    <div>
+      <h2>Porovnáva ťa s tebou, nie s tabuľkami</h2>
+      <p>Pripravenosť na tréning odhaduje zo spánku, HRV, pokojového tepu a záťaže posledných dní, vždy oproti tvojmu bežnému stavu. Počíta ju appka, nie umelá inteligencia, takže pri rovnakých dátach vyjde vždy rovnako.</p>
+      <p>Čo mu povieš o zraneniach, cieľoch a obmedzeniach, si zapíše a vezme do úvahy nabudúce. Každý zápis si vieš pozrieť a zmazať.</p>
+      <p>Tón si vyberieš: prísny, vecný alebo povzbudivý. Pridať môžeš aj vlastné pokyny.</p>
+    </div>
+    <img loading="lazy" src="img/telo.png" width="790" height="1724" alt="Panel Telo: pripravenosť 46 zo 100 s rozpisom zložiek a grafy HRV, pokojového tepu, spánku a tréningu za 14 dní.">
+  </section>
+
+  <section class="data" id="data">
+    <div class="wrap">
+      <h2>Kam idú tvoje dáta</h2>
+      <p>Grif nemá vlastný server ani účet. Takto putujú údaje:</p>
+      <dl>
+        <div><dt>Tvoj počítač</dt><dd>Tu je uložená celá história. Databáza nie je šifrovaná, chráni ju prihlásenie do počítača. Kľúč od Garminu je v systémovej kľúčenke.</dd></div>
+        <div><dt>Garmin</dt><dd>Grif z neho len číta cez tvoj osobný kľúč. Nič doň nezapisuje.</dd></div>
+        <div><dt>Claude alebo ChatGPT</dt><dd>Podľa toho, čo si vyberieš. Na stanovisko a odpovede tam odídu tréningy, spánok, HRV, profil, poznámky a rozhovor. Trasa z GPS nie.</dd></div>
+        <div><dt>OpenStreetMap</dt><dd>Odtiaľ sa sťahuje podklad mapy, takže služba vidí, ktorú oblasť si zobrazuješ.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="wrap start" id="spustenie">
+    <h2>Spustenie</h2>
+    <p>Hotový inštalátor zatiaľ nie je, appku si zostavíš zo zdrojového kódu. Skúšaná je na Macu. Na Windows a Linux je pripravená, ale zatiaľ ju tam nikto neoveril. Hovorí iba po slovensky.</p>
+    <ol>
+      <li><h3>Priprav si nástroje</h3><p>Treba <a href="https://nodejs.org">Node</a>, <a href="https://rustup.rs">Rust</a> a nainštalovaný Claude Code alebo Codex, prihlásený tvojím účtom.</p></li>
+      <li><h3>Stiahni a zostav</h3><pre tabindex="0"><code>git clone https://github.com/Kamosko/grif.git
+cd grif
+npm install
+npm run dist</code></pre><p>Na Macu nájdeš appku v priečinku <code>src-tauri/target/release/bundle/macos</code>.</p></li>
+      <li><h3>Pripoj hodinky</h3><p>V <a href="https://connect.garmin.com/app/settings/personalApiToken">nastaveniach Garmin Connect</a> si vytvor osobný kľúč a vlož ho do Grifa pri prvom spustení.</p></li>
+    </ol>
+    <p>Bez hodiniek si ho vyskúšaš na vymyslených dátach, postup je v <a href="https://github.com/Kamosko/grif#readme">README</a>.</p>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><b>Grif nie je lekár.</b> Nestanovuje diagnózy a môže sa mýliť. Pri bolesti na hrudi, dýchavičnosti alebo mdlobách prestaň a volaj 155.</p>
+    <p>Nezávislý projekt, nie je spojený so spoločnosťami Garmin, Anthropic ani OpenAI. Mapa na obrázku © prispievatelia <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>. Kód je pod licenciou MIT.</p>
+  </div>
+</footer>
+</body>
+</html>
