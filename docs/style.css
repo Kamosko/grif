@@ -63,6 +63,9 @@ dd { max-width: 38em }
 ol { display: grid; gap: 32px; margin: 40px 0; list-style: none; counter-reset: k }
 li { display: grid; gap: 10px; position: relative; padding-left: 64px; max-width: 760px; counter-increment: k }
 li::before { content: counter(k); position: absolute; left: 0; top: -6px; font: 700 44px/1 var(--c); color: var(--blue) }
+.start > h3 { margin-top: 48px }
+.start > h3 + p { max-width: 40em; margin-top: 10px }
+.start > pre { max-width: 760px; margin: 16px 0 40px }
 pre { margin: 0; padding: 18px 20px; overflow-x: auto; border-radius: 10px; background: var(--navy); color: #fff; font-size: 16px; line-height: 1.6 }
 code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .92em; overflow-wrap: anywhere }
 pre code { font-size: 1em; overflow-wrap: normal }

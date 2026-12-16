@@ -10,7 +10,11 @@ The app speaks English and Slovak. New installs follow the system language where
 
 Grif is not a doctor, does not diagnose and can be wrong. It is not affiliated with Garmin, Anthropic or OpenAI.
 
-## Running it
+## Download
+
+Open the [installer for Macs with an Apple chip](https://github.com/Kamosko/grif/releases/latest/download/Grif-mac-apple-silicon.dmg) and drag Grif to Applications. You also need a signed-in Claude Code or Codex and a personal Garmin key.
+
+## Running from source
 
 You need Node, Rust and a signed-in Claude Code (`claude auth login`) or Codex (`codex login`). Tried on a Mac; Windows and Linux are not checked yet.
 

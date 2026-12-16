@@ -29,7 +29,7 @@
       <div class="say">
         <h1>Your run is over. Grif tells you straight how it went.</h1>
         <p>A desktop app that reads the data from your Garmin watch. It reviews every new workout on its own and tells you what to do next, all in one conversation that remembers what you told it.</p>
-        <p class="actions"><a class="button" href="#start">Run Grif</a><a href="https://github.com/Kamosko/grif">Source code</a></p>
+        <p class="actions"><a class="button" href="https://github.com/Kamosko/grif/releases/latest/download/Grif-mac-apple-silicon.dmg">Download for Mac</a><a href="#start">How to run it</a><a href="https://github.com/Kamosko/grif">Source code</a></p>
       </div>
       <figure class="card">
         <p class="meta">New workout, Wed 16 December, 9:41</p>
@@ -89,15 +89,18 @@
 
   <section class="wrap start" id="start">
     <h2>Get started</h2>
-    <p>There is no installer yet, so you build the app from source. It has been tried on a Mac. It is meant to run on Windows and Linux too, but nobody has checked that yet. The app speaks English and Slovak.</p>
+    <p>Grif is free and speaks English and Slovak. The installer is signed by MH Global Trade s.r.o. and notarized by Apple.</p>
     <ol>
-      <li><h3>Get the tools</h3><p>You need <a href="https://nodejs.org">Node</a>, <a href="https://rustup.rs">Rust</a> and either Claude Code or Codex, installed and signed in with your account.</p></li>
-      <li><h3>Download and build</h3><pre tabindex="0"><code>git clone https://github.com/Kamosko/grif.git
-cd grif
-npm install
-npm run dist</code></pre><p>On a Mac you will find the app in <code>src-tauri/target/release/bundle/macos</code>.</p></li>
+      <li><h3>Download Grif</h3><p>Open the <a href="https://github.com/Kamosko/grif/releases/latest/download/Grif-mac-apple-silicon.dmg">Mac installer</a> and drag Grif to Applications. You need a Mac with an Apple chip, M1 or newer.</p></li>
+      <li><h3>Sign in to an AI</h3><p>Install <a href="https://code.claude.com/docs">Claude Code</a> or <a href="https://developers.openai.com/codex">Codex</a> and sign in with your own account. Grif answers through it.</p></li>
       <li><h3>Connect your watch</h3><p>Create a personal key in <a href="https://connect.garmin.com/app/settings/personalApiToken">Garmin Connect settings</a> and paste it into Grif when you first open it.</p></li>
     </ol>
+    <h3>From source</h3>
+    <p>On Intel Macs, Windows and Linux you build the app yourself. You need <a href="https://nodejs.org">Node</a> and <a href="https://rustup.rs">Rust</a>. Nobody has checked it on those computers yet.</p>
+    <pre tabindex="0"><code>git clone https://github.com/Kamosko/grif.git
+cd grif
+npm install
+npm run dist</code></pre>
     <p>You can try it without a watch on made-up data. The steps are in the <a href="https://github.com/Kamosko/grif/blob/main/README.en.md">README</a>.</p>
   </section>
 </main>

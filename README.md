@@ -8,7 +8,11 @@ Osobný tréner v jednom rozhovore. Číta dáta z Garmin Connect a po každom n
 
 Grif nie je lekár, nestanovuje diagnózy a môže sa mýliť. Nie je spojený so spoločnosťami Garmin, Anthropic ani OpenAI.
 
-## Spustenie
+## Stiahnutie
+
+[Inštalátor pre Mac s čipom Apple](https://github.com/Kamosko/grif/releases/latest/download/Grif-mac-apple-silicon.dmg) otvor a presuň Grifa do Aplikácií. Potrebuješ ešte prihlásený Claude Code alebo Codex a osobný kľúč z Garminu.
+
+## Spustenie zo zdrojového kódu
 
 Treba Node, Rust a prihlásený Claude Code (`claude auth login`) alebo Codex (`codex login`). Skúšané na Macu, Windows a Linux zatiaľ neoverené.
 

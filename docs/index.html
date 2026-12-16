@@ -29,7 +29,7 @@
       <div class="say">
         <h1>Dobehol si. Grif ti na rovinu povie, ako to dopadlo.</h1>
         <p>Appka pre tvoj počítač, ktorá číta dáta z hodiniek Garmin. Po každom novom tréningu ho sama vyhodnotí a napíše ti, čo robiť ďalej. Všetko je v jednom rozhovore, ktorý si pamätá, čo si mu povedal.</p>
-        <p class="actions"><a class="button" href="#spustenie">Spustiť Grifa</a><a href="https://github.com/Kamosko/grif">Zdrojový kód</a></p>
+        <p class="actions"><a class="button" href="https://github.com/Kamosko/grif/releases/latest/download/Grif-mac-apple-silicon.dmg">Stiahnuť pre Mac</a><a href="#spustenie">Ako ho spustiť</a><a href="https://github.com/Kamosko/grif">Zdrojový kód</a></p>
       </div>
       <figure class="card">
         <p class="meta">Nový tréning, St 16. 12. o 09:41</p>
@@ -89,15 +89,18 @@
 
   <section class="wrap start" id="spustenie">
     <h2>Spustenie</h2>
-    <p>Hotový inštalátor zatiaľ nie je, appku si zostavíš zo zdrojového kódu. Skúšaná je na Macu. Na Windows a Linux je pripravená, ale zatiaľ ju tam nikto neoveril. Hovorí po slovensky aj po anglicky.</p>
+    <p>Grif je zadarmo a hovorí po slovensky aj po anglicky. Inštalátor je podpísaný firmou MH Global Trade s.r.o. a overený u Apple.</p>
     <ol>
-      <li><h3>Priprav si nástroje</h3><p>Treba <a href="https://nodejs.org">Node</a>, <a href="https://rustup.rs">Rust</a> a nainštalovaný Claude Code alebo Codex, prihlásený tvojím účtom.</p></li>
-      <li><h3>Stiahni a zostav</h3><pre tabindex="0"><code>git clone https://github.com/Kamosko/grif.git
-cd grif
-npm install
-npm run dist</code></pre><p>Na Macu nájdeš appku v priečinku <code>src-tauri/target/release/bundle/macos</code>.</p></li>
+      <li><h3>Stiahni Grifa</h3><p><a href="https://github.com/Kamosko/grif/releases/latest/download/Grif-mac-apple-silicon.dmg">Inštalátor pre Mac</a> otvor a presuň Grifa do Aplikácií. Potrebuješ Mac s čipom Apple, teda M1 alebo novší.</p></li>
+      <li><h3>Prihlás umelú inteligenciu</h3><p>Nainštaluj <a href="https://code.claude.com/docs">Claude Code</a> alebo <a href="https://developers.openai.com/codex">Codex</a> a prihlás sa vlastným účtom. Grif odpovedá cez neho.</p></li>
       <li><h3>Pripoj hodinky</h3><p>V <a href="https://connect.garmin.com/app/settings/personalApiToken">nastaveniach Garmin Connect</a> si vytvor osobný kľúč a vlož ho do Grifa pri prvom spustení.</p></li>
     </ol>
+    <h3>Zo zdrojového kódu</h3>
+    <p>Pre Mac s procesorom Intel, Windows a Linux si appku zostavíš sám. Treba <a href="https://nodejs.org">Node</a> a <a href="https://rustup.rs">Rust</a>. Na týchto počítačoch ju zatiaľ nikto neoveril.</p>
+    <pre tabindex="0"><code>git clone https://github.com/Kamosko/grif.git
+cd grif
+npm install
+npm run dist</code></pre>
     <p>Bez hodiniek si ho vyskúšaš na vymyslených dátach, postup je v <a href="https://github.com/Kamosko/grif#readme">README</a>.</p>
   </section>
 </main>
