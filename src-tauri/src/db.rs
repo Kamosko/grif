@@ -1,8 +1,23 @@
 use rusqlite::{params, types::ValueRef, Connection};
 use serde_json::{json, Map, Value};
-use std::path::Path;
+use std::{path::Path, sync::atomic::{AtomicBool, Ordering}};
 
 pub type Res<T> = Result<T, String>;
+
+/// Jazyk hlásení. Je jeden pre celú appku, nastavuje sa pri štarte a v Nastaveniach.
+static EN: AtomicBool = AtomicBool::new(false);
+
+pub fn set_lang(v: &str) {
+    EN.store(v == "en", Ordering::Relaxed);
+}
+
+pub fn en() -> bool {
+    EN.load(Ordering::Relaxed)
+}
+
+pub fn tr<'a>(sk: &'a str, english: &'a str) -> &'a str {
+    if en() { english } else { sk }
+}
 
 pub fn err(e: impl std::fmt::Display) -> String {
     e.to_string()
@@ -64,27 +79,28 @@ pub fn steps(v: &Value) -> Vec<String> {
         let s = (1000.0 / ms).round() as i64;
         format!("{}:{:02}", s / 60, s % 60)
     };
-    let bpm = |x: f64| if x > 100.0 { format!("{:.0}", x - 100.0) } else { format!("{x:.0} % maxima") };
+    let bpm = |x: f64| if x > 100.0 { format!("{:.0}", x - 100.0) } else { format!("{x:.0} % {}", tr("maxima", "of max")) };
     v.as_array().into_iter().flatten().map(|s| {
         let (n, kind) = (s["durationValue"].as_f64().unwrap_or(0.0), s["durationType"].as_str().unwrap_or(""));
         let (target, lo, hi) = (s["targetValue"].as_f64().unwrap_or(0.0), s["targetValueLow"].as_f64(), s["targetValueHigh"].as_f64());
         if kind == "REPEAT_UNTIL_STEPS_CMPLT" {
-            return format!("kroky od {}. opakovať, spolu {target:.0}×", n as i64 + 1);
+            let from = n as i64 + 1;
+            return if en() { format!("repeat from step {from}, {target:.0}× in total") } else { format!("kroky od {from}. opakovať, spolu {target:.0}×") };
         }
-        let what = match s["intensity"].as_str().unwrap_or("") { "WARMUP" => "rozcvička", "COOLDOWN" => "vyklusanie", "REST" | "RECOVERY" => "oddych", _ => "beh" };
+        let what = match s["intensity"].as_str().unwrap_or("") { "WARMUP" => tr("rozcvička", "warm-up"), "COOLDOWN" => tr("vyklusanie", "cool-down"), "REST" | "RECOVERY" => tr("oddych", "rest"), _ => tr("beh", "run") };
         let what = s["exerciseName"].as_str().or(s["name"].as_str()).unwrap_or(what);
         let long = match kind {
             "TIME" if n < 60.0 || n % 60.0 != 0.0 => format!(" {n:.0} s"),
             "TIME" => format!(" {:.0} min", n / 60.0),
             "DISTANCE" if n >= 1000.0 => format!(" {} km", n / 1000.0),
             "DISTANCE" => format!(" {n:.0} m"),
-            "REPS" => format!(" {n:.0} opakovaní"),
+            "REPS" => format!(" {n:.0} {}", tr("opakovaní", "reps")),
             _ => String::new(),
         };
         let goal = match (s["targetType"].as_str().unwrap_or(""), lo, hi) {
-            ("SPEED", Some(l), Some(h)) if target == 0.0 && l > 0.0 && h > 0.0 => format!(", tempo {} až {} /km", pace(h), pace(l)),
-            ("HEART_RATE", Some(l), Some(h)) if target == 0.0 => format!(", tep {} až {}", bpm(l), bpm(h)),
-            ("HEART_RATE", ..) if target > 0.0 => format!(", tep v zóne {target:.0}"),
+            ("SPEED", Some(l), Some(h)) if target == 0.0 && l > 0.0 && h > 0.0 => format!(", {} {} {} {} /km", tr("tempo", "pace"), pace(h), tr("až", "to"), pace(l)),
+            ("HEART_RATE", Some(l), Some(h)) if target == 0.0 => format!(", {} {} {} {}", tr("tep", "heart rate"), bpm(l), tr("až", "to"), bpm(h)),
+            ("HEART_RATE", ..) if target > 0.0 => format!(", {} {target:.0}", tr("tep v zóne", "heart rate in zone")),
             _ => String::new(),
         };
         format!("{what}{long}{goal}")
@@ -237,7 +253,7 @@ pub fn readiness(c: &Connection) -> Res<std::collections::BTreeMap<String, Value
         let mut parts: Vec<(&str, f64, f64)> = vec![];
         if let Some(s) = d["sleep_score"].as_f64() {
             let before: Vec<f64> = days[i.saturating_sub(3)..i].iter().filter_map(|x| x["sleep_score"].as_f64()).collect();
-            parts.push(("Spánok", 0.3, if before.is_empty() { s } else { s * 0.7 + mean(&before) * 0.3 }));
+            parts.push((tr("Spánok", "Sleep"), 0.3, if before.is_empty() { s } else { s * 0.7 + mean(&before) * 0.3 }));
         }
         if let (Some(v), Some(l), Some(h)) = (d["hrv"].as_f64(), d["hrv_low"].as_f64(), d["hrv_high"].as_f64()) {
             let half = ((h - l) / 2.0).max(1.0);
@@ -246,14 +262,14 @@ pub fn readiness(c: &Connection) -> Res<std::collections::BTreeMap<String, Value
         let past: Vec<f64> = days[i.saturating_sub(30)..i].iter().filter_map(|x| x["rhr"].as_f64()).collect();
         if let (Some(v), true) = (d["rhr"].as_f64(), past.len() >= 7) {
             let (lo, hi) = spread(&past);
-            parts.push(("Pokojový tep", 0.15, 80.0 - 15.0 * (v - mean(&past)) / ((hi - lo) / 2.0).max(1.5)));
+            parts.push((tr("Pokojový tep", "Resting HR"), 0.15, 80.0 - 15.0 * (v - mean(&past)) / ((hi - lo) / 2.0).max(1.5)));
         }
         // čerstvá záťaž oproti dlhodobej; dnešný tréning do rannej pripravenosti nepatrí
         if first.is_some_and(|f| (day - f).num_days() >= 21) {
             let sum = |tau: f64| (1..=60).map(|n| load.get(&(day - chrono::Duration::days(n)).to_string()).unwrap_or(&0.0) * (-(n as f64) / tau).exp()).sum::<f64>() / (1..=60).map(|n| (-(n as f64) / tau).exp()).sum::<f64>();
             let long = sum(21.0);
             if long > 0.0 {
-                parts.push(("Čerstvá záťaž", 0.25, 80.0 - 50.0 * (sum(3.0) / long - 1.0)));
+                parts.push((tr("Čerstvá záťaž", "Recent load"), 0.25, 80.0 - 50.0 * (sum(3.0) / long - 1.0)));
             }
         }
         if parts.len() < 3 {
@@ -280,7 +296,7 @@ fn spread(v: &[f64]) -> (f64, f64) {
 
 /// Porovnania pri stanovisku počíta appka, nie model, aby čísla sedeli.
 pub fn compare(c: &Connection, id: i64) -> Res<Vec<Value>> {
-    let a = rows(c, "SELECT * FROM activities WHERE id=?", [id])?.pop().ok_or("Tréning sa nenašiel.")?;
+    let a = rows(c, "SELECT * FROM activities WHERE id=?", [id])?.pop().ok_or(tr("Tréning sa nenašiel.", "Workout not found."))?;
     let start = a["start"].as_str().unwrap_or("").to_string();
     let day = start.get(..10).unwrap_or("").to_string();
     let mut out = vec![];
@@ -297,7 +313,7 @@ pub fn compare(c: &Connection, id: i64) -> Res<Vec<Value>> {
         .collect();
         if v.len() >= 3 {
             let (lo, hi) = spread(&v);
-            out.push(json!({"key":"hr","name":"Tep pri podobnom tempe","value":hr,"low":lo,"high":hi,"count":v.len()}));
+            out.push(json!({"key":"hr","name":tr("Tep pri podobnom tempe", "Heart rate at this pace"),"value":hr,"low":lo,"high":hi,"count":v.len()}));
         }
     }
     let minutes = |from: i64, to: i64| -> Res<f64> {
@@ -311,18 +327,18 @@ pub fn compare(c: &Connection, id: i64) -> Res<Vec<Value>> {
     let weeks = (1..=6).map(|w| minutes(w * 7 + 7, w * 7)).collect::<Res<Vec<f64>>>()?.into_iter().filter(|m| *m > 0.0).collect::<Vec<_>>();
     if weeks.len() >= 3 {
         let (lo, hi) = spread(&weeks);
-        out.push(json!({"key":"load","name":"Tréning za 7 dní","value":minutes(7, 0)?,"low":lo.max(0.0),"high":hi}));
+        out.push(json!({"key":"load","name":tr("Tréning za 7 dní", "Training in 7 days"),"value":minutes(7, 0)?,"low":lo.max(0.0),"high":hi}));
     }
     if let Some(d) = rows(c, "SELECT hrv,hrv_low,hrv_high FROM days WHERE date=?", [&day])?.pop() {
         if let (Some(v), Some(l), Some(h)) = (d["hrv"].as_f64(), d["hrv_low"].as_f64(), d["hrv_high"].as_f64()) {
-            out.push(json!({"key":"hrv","name":"HRV v noci","value":v,"low":l,"high":h}));
+            out.push(json!({"key":"hrv","name":tr("HRV v noci", "Overnight HRV"),"value":v,"low":l,"high":h}));
         }
     }
     let sleep = |sql: &str| -> Res<Vec<f64>> { Ok(rows(c, sql, [&day])?.iter().filter_map(|r| r["sleep"].as_f64()).collect()) };
     let (now, before) = (sleep("SELECT sleep FROM days WHERE date=? AND sleep>0")?, sleep("SELECT sleep FROM days WHERE date<?1 AND date>=date(?1,'-30 day') AND sleep>0")?);
     if let (Some(v), true) = (now.first(), before.len() >= 7) {
         let (lo, hi) = spread(&before);
-        out.push(json!({"key":"sleep","name":"Spánok","value":v / 60.0,"low":lo / 60.0,"high":hi / 60.0}));
+        out.push(json!({"key":"sleep","name":tr("Spánok", "Sleep"),"value":v / 60.0,"low":lo / 60.0,"high":hi / 60.0}));
     }
     Ok(out)
 }

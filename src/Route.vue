@@ -1,6 +1,7 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
 import { invoke } from '@tauri-apps/api/core'
+import { L } from './lang.js'
 
 const p = defineProps({ id: Number })
 const W = 352, H = 260, PAD = 24
@@ -27,13 +28,13 @@ watch(map, (m) => m?.t.forEach(({ key, z, x, y }) => { if (!tiles.value[key]) in
 </script>
 <template>
   <figure v-if="map" class="route">
-    <svg :viewBox="`0 0 ${W} ${H}`" role="img" aria-label="Mapa trasy">
+    <svg :viewBox="`0 0 ${W} ${H}`" role="img" :aria-label="L('Mapa trasy', 'Route map')">
       <g><template v-for="t in map.t" :key="t.key"><image v-if="tiles[t.key]" :href="tiles[t.key]" :x="t.left" :y="t.top" width="256.5" height="256.5" /></template></g>
       <polyline :points="map.path" fill="none" stroke="#fff" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" />
       <polyline :points="map.path" fill="none" stroke="#C8402B" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />
       <circle :cx="map.b[0]" :cy="map.b[1]" r="6" fill="#fff" stroke="#0B2149" stroke-width="3" />
       <circle :cx="map.a[0]" :cy="map.a[1]" r="6" fill="#0B2149" stroke="#fff" stroke-width="2" />
     </svg>
-    <figcaption class="small mute"><span>Plný bod je štart, prázdny cieľ.</span> <span>© prispievatelia OpenStreetMap</span></figcaption>
+    <figcaption class="small mute"><span>{{ L('Plný bod je štart, prázdny cieľ.', 'Solid dot is the start, hollow the finish.') }}</span> <span>{{ L('© prispievatelia OpenStreetMap', '© OpenStreetMap contributors') }}</span></figcaption>
   </figure>
 </template>

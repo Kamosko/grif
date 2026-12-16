@@ -1,4 +1,4 @@
-use crate::db::{err, Res};
+use crate::db::{en, err, tr, Res};
 use base64::Engine;
 use serde_json::{json, Value};
 use std::{io::Read, time::Duration};
@@ -18,7 +18,7 @@ pub fn key() -> Res<Option<String>> {
     match keyring::Entry::new(KEYCHAIN.0, KEYCHAIN.1).map_err(err)?.get_password() {
         Ok(k) => Ok(Some(k)),
         Err(keyring::Error::NoEntry) => Ok(None),
-        Err(_) => Err("Nemám prístup ku kľúču v kľúčenke. Povoľ ho v okne macOS a skús to znova.".into()),
+        Err(_) => Err(tr("Nemám prístup ku kľúču v kľúčenke. Povoľ ho v okne macOS a skús to znova.", "I can’t reach the key in the keychain. Allow access in the macOS dialog and try again.").into()),
     }
 }
 
@@ -31,7 +31,7 @@ pub fn secret(name: &str) -> Res<Option<String>> {
     match keyring::Entry::new(KEYCHAIN.0, name).map_err(err)?.get_password() {
         Ok(k) => Ok(Some(k)),
         Err(keyring::Error::NoEntry) => Ok(None),
-        Err(_) => Err("Nemám prístup ku kľúču v kľúčenke.".into()),
+        Err(_) => Err(tr("Nemám prístup ku kľúču v kľúčenke.", "I can’t reach the key in the keychain.").into()),
     }
 }
 
@@ -55,12 +55,23 @@ pub struct Client {
 
 fn explain(e: ureq::Error) -> String {
     match e {
-        ureq::Error::Status(401 | 403, _) => "Garmin kľúč neprijal. Skontroluj, či nevypršal.".into(),
-        ureq::Error::Status(429, _) => "Garmin hlási priveľa požiadaviek. Skúsim to neskôr.".into(),
+        ureq::Error::Status(401 | 403, _) => tr("Garmin kľúč neprijal. Skontroluj, či nevypršal.", "Garmin rejected the key. Check that it hasn’t expired.").into(),
+        ureq::Error::Status(429, _) => tr("Garmin hlási priveľa požiadaviek. Skúsim to neskôr.", "Garmin reports too many requests. I’ll try again later.").into(),
+        ureq::Error::Status(s @ 500..=599, _) if en() => format!("Garmin is having an outage (error {s}). I’ll try again in 15 minutes."),
         ureq::Error::Status(s @ 500..=599, _) => format!("Garmin má práve výpadok (chyba {s}). Skúsim to znova o 15 minút."),
-        ureq::Error::Status(s, r) => format!("Garmin vrátil chybu {s} ({}).", r.get_url().split('?').next().unwrap_or("")),
-        ureq::Error::Transport(_) => "Garmin je nedostupný. Skontroluj pripojenie na internet.".into(),
+        ureq::Error::Status(s, r) => format!("{} {s} ({}).", tr("Garmin vrátil chybu", "Garmin returned error"), r.get_url().split('?').next().unwrap_or("")),
+        ureq::Error::Transport(_) => tr("Garmin je nedostupný. Skontroluj pripojenie na internet.", "Garmin is unreachable. Check your internet connection.").into(),
     }
+}
+
+/// Garmin zamietol prihlásenie, text môže byť v oboch jazykoch.
+pub fn rejected(e: &str) -> bool {
+    e.contains("neprijal") || e.contains("rejected")
+}
+
+/// Chyba, po ktorej má zmysel skúsiť stiahnutie znova.
+pub fn temporary(e: &str) -> bool {
+    rejected(e) || ["nedostupný", "priveľa", "výpadok", "unreachable", "too many", "outage"].iter().any(|s| e.contains(s))
 }
 
 fn expiry(token: &str) -> Option<i64> {
@@ -81,7 +92,7 @@ impl Client {
             .map_err(err)?
             .trim()
             .to_string();
-        let expires = expiry(&token).ok_or("Garmin nevrátil platné prihlásenie.")?;
+        let expires = expiry(&token).ok_or(tr("Garmin nevrátil platné prihlásenie.", "Garmin didn’t return a valid sign-in."))?;
         Ok(Client { agent, token, expires })
     }
 
@@ -133,7 +144,7 @@ impl Client {
                 return Ok(out);
             }
         }
-        Err("V súbore z Garminu nie je záznam tréningu.".into())
+        Err(tr("V súbore z Garminu nie je záznam tréningu.", "The file from Garmin has no workout record.").into())
     }
 }
 
@@ -177,7 +188,7 @@ pub fn record(fit: &[u8]) -> Res<Value> {
         }
     }
     if pts.is_empty() {
-        return Err("záznam je prázdny".into());
+        return Err(tr("záznam je prázdny", "the record is empty").into());
     }
     active_time(&mut pts);
     let by_km = pts.iter().filter_map(|p| p.d).fold(0.0, f64::max) >= 1000.0;
@@ -200,7 +211,7 @@ fn route(pts: &[Point]) -> Vec<[f64; 2]> {
 /// Dlaždica mapy cez disk, aby sa tá istá z OpenStreetMap nepýtala dvakrát.
 pub fn tile(dir: &std::path::Path, z: u32, x: u32, y: u32) -> Res<String> {
     if z > 17 || x >= 1 << z || y >= 1 << z {
-        return Err("Neplatná časť mapy.".into());
+        return Err(tr("Neplatná časť mapy.", "Invalid map tile.").into());
     }
     let file = dir.join("mapa").join(format!("{z}-{x}-{y}.png"));
     let png = match std::fs::read(&file) {
@@ -211,13 +222,13 @@ pub fn tile(dir: &std::path::Path, z: u32, x: u32, y: u32) -> Res<String> {
                 .timeout(Duration::from_secs(20))
                 .set("User-Agent", "Grif/0.1 (desktop app)")
                 .call()
-                .map_err(|_| "Mapový podklad je nedostupný.")?
+                .map_err(|_| tr("Mapový podklad je nedostupný.", "The map is unavailable."))?
                 .into_reader()
                 .take(2_000_000)
                 .read_to_end(&mut b)
                 .map_err(err)?;
             if !b.starts_with(b"\x89PNG") {
-                return Err("Mapový podklad neprišiel ako obrázok.".into());
+                return Err(tr("Mapový podklad neprišiel ako obrázok.", "The map did not arrive as an image.").into());
             }
             std::fs::create_dir_all(dir.join("mapa")).map_err(err)?;
             std::fs::write(&file, &b).map_err(err)?;
@@ -319,6 +330,12 @@ mod tests {
         assert!(r.len() <= 401);
         assert_eq!((r[0], r[r.len() - 1]), ([48.0, 17.0], [48.0999, 17.0]));
         assert!(route(&[Point::default()]).is_empty());
+    }
+
+    #[test]
+    fn errors_are_recognised_in_both_languages() {
+        assert!(rejected("Garmin kľúč neprijal.") && rejected("Garmin rejected the key."));
+        assert!(temporary("Garmin je nedostupný.") && temporary("Garmin is unreachable.") && !temporary("Garmin vrátil chybu 404"));
     }
 
     #[test]

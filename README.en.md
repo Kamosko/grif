@@ -4,9 +4,9 @@
 
 A personal coach in one conversation. It reads your Garmin Connect data and reviews every new workout on its own: how it went and what to do next. It answers through Claude Code or Codex, signed in with your account.
 
-**The app speaks only Slovak for now.**
+The app speaks English and Slovak. New installs follow the system language where possible; you can switch on the first screen or in Settings. Code comments are in Slovak.
 
-![The Grif window with made-up data](docs/img/grif.png)
+![The Grif window with made-up data](docs/img/grif-en.png)
 
 Grif is not a doctor, does not diagnose and can be wrong. It is not affiliated with Garmin, Anthropic or OpenAI.
 

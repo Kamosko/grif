@@ -2,7 +2,7 @@
 
 [English](README.en.md) | [Stránka projektu](https://kamosko.github.io/grif/)
 
-Osobný tréner v jednom rozhovore. Číta dáta z Garmin Connect a po každom novom tréningu sám napíše stanovisko: ako dopadol a čo robiť ďalej. Odpovedá cez Claude Code alebo Codex prihlásený tvojím účtom.
+Osobný tréner v jednom rozhovore. Číta dáta z Garmin Connect a po každom novom tréningu sám napíše stanovisko: ako dopadol a čo robiť ďalej. Odpovedá cez Claude Code alebo Codex prihlásený tvojím účtom. Hovorí po slovensky aj po anglicky, jazyk zmeníš v Nastaveniach.
 
 ![Okno Grifa s vymyslenými dátami](docs/img/grif.png)
 
@@ -30,6 +30,7 @@ Pri prvom spustení vlož osobný kľúč z https://connect.garmin.com/app/setti
 - `src-tauri/src/db.rs` lokálna databáza, porovnania a pripravenosť
 - `src-tauri/src/ai.rs` pokyny pre Grifa a volanie Claude Code alebo Codexu
 - `src-tauri/src/lib.rs` kontrola každých 15 minút, stanoviská, príkazy pre okno
+- `src/lang.js` jazyk okna; texty v oboch jazykoch stoja pri sebe ako `L('slovensky', 'english')`, v Ruste `tr(…)`
 - `src/App.vue` okno, `src/Settings.vue` nastavenia
 - `docs/` stránka projektu
 

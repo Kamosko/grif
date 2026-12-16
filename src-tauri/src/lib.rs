@@ -3,7 +3,7 @@ mod db;
 mod garmin;
 
 use chrono::{Duration as Days, Local, NaiveDate};
-use db::{err, rows, Res};
+use db::{err, rows, tr, Res};
 use rusqlite::{params, Connection};
 use serde_json::{json, Value};
 use std::{path::PathBuf, sync::{Mutex, MutexGuard}, time::Duration};
@@ -59,7 +59,7 @@ fn pull(g: &Grif) -> Res<Option<String>> {
     if !slot.as_ref().is_some_and(|c| c.fresh()) {
         let Some(key) = garmin::key()? else {
             db::set(&lock(&g.db), "connected", "nie")?;
-            return Err("Kľúč z Garminu chýba, vlož ho znova.".into());
+            return Err(tr("Kľúč z Garminu chýba, vlož ho znova.", "The Garmin key is missing, paste it again.").into());
         };
         let c = garmin::Client::login(&key)?;
         c.save();
@@ -123,7 +123,7 @@ fn pull(g: &Grif) -> Res<Option<String>> {
             Ok(v) => v.as_array().cloned().unwrap_or_default(),
             Err(e) => {
                 // zrušené prihlásenie sa nesmie načítať znova
-                if e.contains("neprijal") {
+                if garmin::rejected(&e) {
                     garmin::Client::forget();
                 }
                 *slot = None;
@@ -154,8 +154,7 @@ fn pull(g: &Grif) -> Res<Option<String>> {
         // bez priebehu tepu sa dá tréning vyhodnotiť tiež, preto chyba nič nezastaví
         let mut hr = cl.fit(id).and_then(|f| garmin::record(&f)).unwrap_or_else(|e| {
             // bez "laps" sa súbor skúsi stiahnuť znova, trvalú chybu netreba opakovať
-            let again = ["nedostupný", "priveľa", "neprijal"].iter().any(|s| e.contains(s));
-            if again { json!({"v":[],"err":e}) } else { json!({"v":[],"laps":[],"err":e}) }
+            if garmin::temporary(&e) { json!({"v":[],"err":e}) } else { json!({"v":[],"laps":[],"err":e}) }
         });
         // trasa ide do vlastného stĺpca, aby sa nikdy nedostala do podkladov pre model
         let route = hr.as_object_mut().and_then(|o| o.remove("route")).unwrap_or(json!([]));
@@ -234,7 +233,7 @@ fn load(g: State<Grif>) -> Res<Value> {
         }
     }
     Ok(json!({
-        "connected": connected(&c), "claude": ai::find("claude").is_some(), "status": lock(&g.status).clone(),
+        "connected": connected(&c), "lang": db::get(&c, "lang"), "claude": ai::find("claude").is_some(), "status": lock(&g.status).clone(),
         "days": days, "activities": acts,
         "messages": rows(&c, "SELECT * FROM (SELECT * FROM messages ORDER BY id DESC LIMIT 300) ORDER BY id", [])?,
         "facts": rows(&c, "SELECT * FROM facts ORDER BY id DESC", [])?,
@@ -248,7 +247,7 @@ fn load(g: State<Grif>) -> Res<Value> {
 fn connect(app: AppHandle, key: String) -> Res<()> {
     let key = key.trim();
     if key.is_empty() {
-        return Err("Vlož kľúč z Garmin Connect.".into());
+        return Err(tr("Vlož kľúč z Garmin Connect.", "Paste the key from Garmin Connect.").into());
     }
     let client = garmin::Client::login(key)?;
     garmin::save_key(key)?;
@@ -260,25 +259,33 @@ fn connect(app: AppHandle, key: String) -> Res<()> {
 }
 
 #[tauri::command(async)]
-fn save_setting(g: State<Grif>, key: String, value: String) -> Res<()> {
+fn save_setting(app: AppHandle, g: State<Grif>, key: String, value: String) -> Res<()> {
     let ok = match key.as_str() {
         "ai" => ["claude", "codex", "claude_key", "openai_key"].contains(&value.as_str()),
         "model" => ["", "opus", "sonnet", "haiku"].contains(&value.as_str()),
         "voice" => ["prisny", "vecny", "povzbudivy"].contains(&value.as_str()),
+        "lang" => ["sk", "en"].contains(&value.as_str()),
         "style" => value.chars().count() <= 1000,
         "profile" => value.len() < 4000 && serde_json::from_str::<Value>(&value).is_ok_and(|v| v.is_object()),
         _ => false,
     };
     if !ok {
-        return Err("Neplatné nastavenie.".into());
+        return Err(tr("Neplatné nastavenie.", "Invalid setting.").into());
     }
-    db::set(&lock(&g.db), &key, &value)
+    db::set(&lock(&g.db), &key, &value)?;
+    if key == "lang" {
+        db::set_lang(&value);
+        if let Some(t) = app.tray_by_id("grif") {
+            t.set_menu(Some(tray_menu(&app).map_err(err)?)).map_err(err)?;
+        }
+    }
+    Ok(())
 }
 
 #[tauri::command(async)]
 fn save_secret(g: State<Grif>, name: String, value: String) -> Res<()> {
     if !["anthropic", "openai"].contains(&name.as_str()) {
-        return Err("Neplatné nastavenie.".into());
+        return Err(tr("Neplatné nastavenie.", "Invalid setting.").into());
     }
     garmin::set_secret(&name, value.trim())?;
     db::set(&lock(&g.db), &format!("has_{name}"), if value.trim().is_empty() { "nie" } else { "ano" })
@@ -312,7 +319,7 @@ fn sync_now(app: AppHandle) -> Res<()> {
 #[tauri::command(async)]
 fn judge(app: AppHandle, id: i64) -> Res<()> {
     let g = app.state::<Grif>();
-    let _busy = g.busy.try_lock().map_err(|_| "Práve pracujem na inom tréningu, skús to o chvíľu.")?;
+    let _busy = g.busy.try_lock().map_err(|_| tr("Práve pracujem na inom tréningu, skús to o chvíľu.", "I’m working on another workout, try again in a moment."))?;
     judge_one(&app, id)
 }
 
@@ -354,9 +361,14 @@ fn feel(app: AppHandle, id: i64, feel: String) -> Res<()> {
         let g = app.state::<Grif>();
         let c = lock(&g.db);
         c.execute("UPDATE activities SET feel=? WHERE id=?", params![feel, id]).map_err(err)?;
-        c.query_row("SELECT COALESCE(name,'tréning')||' ('||substr(start,1,10)||')' FROM activities WHERE id=?", [id], |r| r.get::<_, String>(0)).map_err(err)?
+        c.query_row("SELECT COALESCE(name,'Garmin')||' ('||substr(start,1,10)||')' FROM activities WHERE id=?", [id], |r| r.get::<_, String>(0)).map_err(err)?
     };
-    send(app, format!("{name}: cítil som sa pri tom {}.", feel.to_lowercase()))
+    send(app, if db::en() {
+        let how = match feel.as_str() { "Ľahko" => "easy", "Ťažko" => "hard", _ => "normal" };
+        format!("{name}: it felt {how}.")
+    } else {
+        format!("{name}: cítil som sa pri tom {}.", feel.to_lowercase())
+    })
 }
 
 #[tauri::command(async)]
@@ -394,6 +406,10 @@ fn show(app: &AppHandle) {
     }
 }
 
+fn tray_menu(app: &AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
+    Menu::with_items(app, &[&MenuItem::with_id(app, "open", tr("Otvoriť Grifa", "Open Grif"), true, None::<&str>)?, &MenuItem::with_id(app, "quit", tr("Ukončiť", "Quit"), true, None::<&str>)?])
+}
+
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _, _| show(app)))
@@ -401,9 +417,10 @@ pub fn run() {
         .setup(|app| {
             let dir = std::env::var_os("GRIF_DATA_DIR").map(PathBuf::from).map_or_else(|| app.path().app_data_dir(), Ok)?;
             let db = db::open(&dir)?;
+            db::set_lang(&db::get(&db, "lang").unwrap_or_default());
             app.manage(Grif { db: Mutex::new(db), dir, client: Mutex::new(None), busy: Mutex::new(()), status: Mutex::new(json!({"syncing":false,"thinking":false,"error":null})) });
-            let menu = Menu::with_items(app, &[&MenuItem::with_id(app, "open", "Otvoriť Grifa", true, None::<&str>)?, &MenuItem::with_id(app, "quit", "Ukončiť", true, None::<&str>)?])?;
-            TrayIconBuilder::new()
+            let menu = tray_menu(app.handle())?;
+            TrayIconBuilder::with_id("grif")
                 .icon(app.default_window_icon().unwrap().clone())
                 .menu(&menu)
                 .on_menu_event(|app, e| match e.id.as_ref() {
